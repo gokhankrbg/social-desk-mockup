@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Social Desk – Book a Table. Meet the World.</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#faf8f5;
+  --navy:#1a2744;
+  --coral:#ff6b6b;
+  --sage:#7fb069;
+  --card:#ffffff;
+  --text-muted:#8a8a9a;
+  --border:#ede9e2;
+  --shadow:0 4px 24px rgba(26,39,68,0.10);
+  --shadow-lg:0 8px 40px rgba(26,39,68,0.16);
+}
+html,body{height:100%;overflow:hidden;background:#111;font-family:'Inter',sans-serif}
+#app{
+  width:100%;
+  max-width:430px;
+  height:100vh;
+  margin:0 auto;
+  position:relative;
+  overflow:hidden;
+  background:var(--bg);
+}
+/* ---- SCREENS ---- */
+.screen{
+  position:absolute;
+  inset:0;
+  overflow-y:auto;
+  overflow-x:hidden;
+  background:var(--bg);
+  transition:transform 0.45s cubic-bezier(0.4,0,0.2,1),opacity 0.45s;
+  will-change:transform;
+  -webkit-overflow-scrolling:touch;
+}
+.screen.hidden{transform:translateX(100%);opacity:0;pointer-events:none}
+.screen.slide-left{transform:translateX(-100%);opacity:0;pointer-events:none}
+/* ---- SPLASH ---- */
+#splash{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  min-height:100vh;
+  padding:40px 32px;
+  background:linear-gradient(160deg,#1a2744 0%,#263660 60%,#1a2744 100%);
+  position:relative;
+  overflow:hidden;
+}
+#splash::before{
+  content:'';
+  position:absolute;
+  width:500px;height:500px;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(255,107,107,0.18) 0%,transparent 70%);
+  top:-100px;right:-150px;
+}
+#splash::after{
+  content:'';
+  position:absolute;
+  width:400px;height:400px;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(127,176,105,0.14) 0%,transparent 70%);
+  bottom:-80px;left:-120px;
+}
+.splash-logo{
+  font-family:'Playfair Display',serif;
+  font-size:42px;
+  font-weight:700;
+  color:#fff;
+  letter-spacing:-0.5px;
+  margin-bottom:8px;
+  position:relative;z-index:1;
+}
+.splash-dot{color:var(--coral)}
+.splash-tagline{
+  font-size:15px;
+  color:rgba(255,255,255,0.72);
+  text-align:center;
+  line-height:1.65;
+  max-width:280px;
+  margin-bottom:52px;
+  position:relative;z-index:1;
+}
+.btn-primary{
+  display:block;
+  width:100%;
+  background:var(--coral);
+  color:#fff;
+  border:none;
+  border-radius:16px;
+  padding:18px 24px;
+  font-family:'Inter',sans-serif;
+  font-size:16px;
+  font-weight:600;
+  cursor:pointer;
+  letter-spacing:0.2px;
+  box-shadow:0 8px 32px rgba(255,107,107,0.4);
+  transition:transform 0.15s,box-shadow 0.15s;
+  position:relative;z-index:1;
+}
+.btn-primary:active{transform:scale(0.97);box-shadow:0 4px 16px rgba(255,107,107,0.3)}
+.splash-note{
+  margin-top:24px;
+  font-size:12px;
+  color:rgba(255,255,255,0.45);
+  text-align:center;
+  position:relative;z-index:1;
+}
+/* ---- HOME ---- */
+#home{padding-bottom:32px}
+.home-header{
+  padding:56px 24px 20px;
+  background:var(--navy);
+  border-radius:0 0 28px 28px;
+}
+.home-header-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.location-pin{font-size:16px}
+.home-title{
+  font-family:'Playfair Display',serif;
+  font-size:26px;
+  font-weight:700;
+  color:#fff;
+}
+.home-sub{font-size:13px;color:rgba(255,255,255,0.55);margin-left:24px}
+.section-label{
+  font-size:12px;
+  font-weight:600;
+  letter-spacing:1.2px;
+  text-transform:uppercase;
+  color:var(--text-muted);
+  padding:28px 24px 12px;
+}
+.cards-list{display:flex;flex-direction:column;gap:16px;padding:0 16px}
+.table-card{
+  background:var(--card);
+  border-radius:20px;
+  overflow:hidden;
+  box-shadow:var(--shadow);
+  transition:transform 0.2s,box-shadow 0.2s;
+  cursor:pointer;
+}
+.table-card:active{transform:scale(0.98);box-shadow:0 2px 12px rgba(26,39,68,0.08)}
+.card-photo{
+  height:140px;
+  position:relative;
+  overflow:hidden;
+}
+.card-photo-gradient{
+  position:absolute;inset:0;
+}
+.card-photo-gradient.g1{background:linear-gradient(135deg,#667eea,#764ba2)}
+.card-photo-gradient.g2{background:linear-gradient(135deg,#f093fb,#f5576c)}
+.card-photo-gradient.g3{background:linear-gradient(135deg,#4facfe,#00f2fe)}
+.card-photo-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(to bottom,transparent 40%,rgba(0,0,0,0.55));
+}
+.card-photo-venue{
+  position:absolute;
+  bottom:12px;left:14px;
+  font-size:18px;
+  font-family:'Playfair Display',serif;
+  font-weight:700;
+  color:#fff;
+}
+.card-time-badge{
+  position:absolute;
+  top:12px;right:12px;
+  background:rgba(255,255,255,0.22);
+  backdrop-filter:blur(8px);
+  border-radius:20px;
+  padding:4px 10px;
+  font-size:12px;
+  font-weight:600;
+  color:#fff;
+}
+.card-body{padding:14px 16px 16px}
+.card-seats{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  margin-bottom:8px;
+}
+.seats-bar{
+  flex:1;
+  height:6px;
+  background:#ede9e2;
+  border-radius:3px;
+  overflow:hidden;
+}
+.seats-fill{
+  height:100%;
+  border-radius:3px;
+  background:var(--sage);
+  transition:width 0.4s;
+}
+.seats-text{font-size:12px;color:var(--text-muted);white-space:nowrap}
+.card-topic{
+  font-size:14px;
+  color:var(--navy);
+  line-height:1.5;
+  font-style:italic;
+  margin-bottom:12px;
+  border-left:3px solid var(--coral);
+  padding-left:10px;
+}
+.btn-view{
+  display:block;
+  width:100%;
+  background:var(--navy);
+  color:#fff;
+  border:none;
+  border-radius:12px;
+  padding:12px;
+  font-family:'Inter',sans-serif;
+  font-size:14px;
+  font-weight:600;
+  cursor:pointer;
+  transition:background 0.2s,transform 0.15s;
+}
+.btn-view:active{background:#263660;transform:scale(0.98)}
+/* ---- DETAIL ---- */
+#detail{padding-bottom:100px}
+.detail-header{
+  height:220px;
+  position:relative;
+  overflow:hidden;
+}
+.detail-bg{
+  position:absolute;inset:0;
+  background:linear-gradient(135deg,#667eea,#764ba2);
+}
+.detail-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(to bottom,rgba(26,39,68,0.3) 0%,rgba(26,39,68,0.7) 100%);
+}
+.back-btn{
+  position:absolute;
+  top:52px;left:16px;
+  width:40px;height:40px;
+  border-radius:50%;
+  background:rgba(255,255,255,0.2);
+  backdrop-filter:blur(8px);
+  border:none;
+  color:#fff;
+  font-size:20px;
+  cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:background 0.2s;
+  z-index:10;
+}
+.back-btn:active{background:rgba(255,255,255,0.35)}
+.detail-venue-name{
+  position:absolute;
+  bottom:20px;left:20px;right:20px;
+  font-family:'Playfair Display',serif;
+  font-size:28px;
+  font-weight:700;
+  color:#fff;
+}
+.detail-content{padding:0 20px}
+.detail-section{margin-top:28px}
+.detail-section-title{
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:1.4px;
+  text-transform:uppercase;
+  color:var(--text-muted);
+  margin-bottom:12px;
+}
+.topic-box{
+  background:var(--navy);
+  border-radius:16px;
+  padding:20px;
+}
+.topic-question{
+  font-family:'Playfair Display',serif;
+  font-size:20px;
+  color:#fff;
+  line-height:1.5;
+}
+/* table layout */
+.table-layout{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px 0;
+}
+.table-scene{
+  position:relative;
+  width:220px;
+  height:220px;
+}
+.round-table{
+  position:absolute;
+  top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  width:90px;height:90px;
+  border-radius:50%;
+  background:linear-gradient(135deg,#c8b99a,#a89070);
+  box-shadow:0 4px 20px rgba(0,0,0,0.18);
+  display:flex;align-items:center;justify-content:center;
+}
+.table-icon{font-size:28px}
+.chair{
+  position:absolute;
+  width:44px;height:44px;
+  border-radius:50%;
+  border:3px solid transparent;
+  cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;
+  transition:transform 0.2s,box-shadow 0.2s,border-color 0.2s;
+  background:var(--card);
+  box-shadow:var(--shadow);
+}
+.chair.taken{background:#ede9e2;cursor:default;border-color:transparent}
+.chair.taken .chair-icon{opacity:0.4}
+.chair.available{background:#fff;border-color:transparent}
+.chair.available:hover{border-color:var(--sage)}
+.chair.selected{background:var(--sage);border-color:#5a9045;box-shadow:0 0 0 4px rgba(127,176,105,0.25)}
+.chair.selected .chair-icon{filter:brightness(10)}
+/* chair positions around table - 6 chairs */
+.chair:nth-child(1){top:0;left:50%;transform:translateX(-50%)}
+.chair:nth-child(2){top:25%;right:0}
+.chair:nth-child(3){bottom:25%;right:0}
+.chair:nth-child(4){bottom:0;left:50%;transform:translateX(-50%)}
+.chair:nth-child(5){bottom:25%;left:0}
+.chair:nth-child(6){top:25%;left:0}
+.chair-label{
+  display:none;
+}
+/* profiles */
+.profiles-list{display:flex;flex-direction:column;gap:12px}
+.profile-card{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  background:var(--card);
+  border-radius:16px;
+  padding:14px;
+  box-shadow:0 2px 12px rgba(26,39,68,0.07);
+}
+.avatar{
+  width:48px;height:48px;
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;
+  flex-shrink:0;
+}
+.av1{background:linear-gradient(135deg,#f6d365,#fda085)}
+.av2{background:linear-gradient(135deg,#a1c4fd,#c2e9fb)}
+.av3{background:linear-gradient(135deg,#d4fc79,#96e6a1)}
+.av4{background:linear-gradient(135deg,#f093fb,#f5576c)}
+.profile-info{}
+.profile-name{font-weight:600;font-size:15px;color:var(--navy)}
+.profile-detail{font-size:12px;color:var(--text-muted);margin-top:2px;line-height:1.5}
+/* reserve */
+.reserve-bar{
+  position:fixed;
+  bottom:0;
+  left:50%;
+  transform:translateX(-50%);
+  width:100%;
+  max-width:430px;
+  padding:16px 20px;
+  background:rgba(250,248,245,0.92);
+  backdrop-filter:blur(12px);
+  border-top:1px solid var(--border);
+  z-index:100;
+}
+.btn-reserve{
+  display:block;
+  width:100%;
+  background:linear-gradient(135deg,var(--coral),#ff8e53);
+  color:#fff;
+  border:none;
+  border-radius:16px;
+  padding:18px;
+  font-family:'Inter',sans-serif;
+  font-size:16px;
+  font-weight:700;
+  cursor:pointer;
+  box-shadow:0 8px 28px rgba(255,107,107,0.38);
+  transition:transform 0.15s,box-shadow 0.15s;
+  letter-spacing:0.3px;
+}
+.btn-reserve:active{transform:scale(0.97)}
+/* modal */
+.modal-overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(26,39,68,0.65);
+  backdrop-filter:blur(6px);
+  z-index:200;
+  display:flex;
+  align-items:flex-end;
+  justify-content:center;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity 0.3s;
+}
+.modal-overlay.show{opacity:1;pointer-events:all}
+.modal-card{
+  background:#fff;
+  border-radius:28px 28px 0 0;
+  padding:32px 28px 48px;
+  width:100%;
+  max-width:430px;
+  text-align:center;
+  transform:translateY(100%);
+  transition:transform 0.4s cubic-bezier(0.4,0,0.2,1);
+}
+.modal-overlay.show .modal-card{transform:translateY(0)}
+.modal-emoji{font-size:52px;margin-bottom:16px}
+.modal-title{
+  font-family:'Playfair Display',serif;
+  font-size:26px;
+  color:var(--navy);
+  margin-bottom:8px;
+}
+.modal-sub{font-size:15px;color:var(--text-muted);line-height:1.6;margin-bottom:28px}
+.modal-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  background:#f0f7ee;
+  border-radius:20px;
+  padding:10px 20px;
+  font-size:14px;
+  font-weight:600;
+  color:var(--sage);
+  margin-bottom:24px;
+}
+.btn-close-modal{
+  display:block;
+  width:100%;
+  background:var(--navy);
+  color:#fff;
+  border:none;
+  border-radius:14px;
+  padding:16px;
+  font-family:'Inter',sans-serif;
+  font-size:15px;
+  font-weight:600;
+  cursor:pointer;
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- SCREEN 1: SPLASH -->
+<div class="screen" id="splash">
+  <div class="splash-logo">Social<span class="splash-dot">.</span>Desk</div>
+  <p class="splash-tagline">Tired of drinking alone? Book a Social Desk. Meet the world.</p>
+  <button class="btn-primary" onclick="goTo('home','splash')">Find Tonight's Table</button>
+  <p class="splash-note">No subscription. No dating. Just real connection.</p>
+</div>
+
+<!-- SCREEN 2: HOME -->
+<div class="screen hidden" id="home">
+  <div class="home-header">
+    <div class="home-header-row">
+      <span class="location-pin">📍</span>
+      <h1 class="home-title">Tonight in Munich</h1>
+    </div>
+    <p class="home-sub">Sunday · 3 tables available</p>
+  </div>
+  <p class="section-label">Open Tables</p>
+  <div class="cards-list">
+    <!-- Card 1 -->
+    <div class="table-card" onclick="openDetail(0)">
+      <div class="card-photo">
+        <div class="card-photo-gradient g1"></div>
+        <div class="card-photo-overlay"></div>
+        <div class="card-photo-venue">Goldener Reiter</div>
+        <div class="card-time-badge">8:00 PM</div>
+      </div>
+      <div class="card-body">
+        <div class="card-seats">
+          <div class="seats-bar"><div class="seats-fill" style="width:66%"></div></div>
+          <span class="seats-text">4 of 6 seats taken</span>
+        </div>
+        <p class="card-topic">"Best travel memory you'll never forget"</p>
+        <button class="btn-view">View Table →</button>
+      </div>
+    </div>
+    <!-- Card 2 -->
+    <div class="table-card" onclick="openDetail(1)">
+      <div class="card-photo">
+        <div class="card-photo-gradient g2"></div>
+        <div class="card-photo-overlay"></div>
+        <div class="card-photo-venue">Café Luitpold</div>
+        <div class="card-time-badge">7:30 PM</div>
+      </div>
+      <div class="card-body">
+        <div class="card-seats">
+          <div class="seats-bar"><div class="seats-fill" style="width:33%"></div></div>
+          <span class="seats-text">2 of 6 seats taken</span>
+        </div>
+        <p class="card-topic">"If you could live in any decade, which would it be?"</p>
+        <button class="btn-view">View Table →</button>
+      </div>
+    </div>
+    <!-- Card 3 -->
+    <div class="table-card" onclick="openDetail(2)">
+      <div class="card-photo">
+        <div class="card-photo-gradient g3"></div>
+        <div class="card-photo-overlay"></div>
+        <div class="card-photo-venue">Bar Centrale</div>
+        <div class="card-time-badge">9:00 PM</div>
+      </div>
+      <div class="card-body">
+        <div class="card-seats">
+          <div class="seats-bar"><div class="seats-fill" style="width:83%"></div></div>
+          <span class="seats-text">5 of 6 seats taken</span>
+        </div>
+        <p class="card-topic">"What's one skill you wish everyone had?"</p>
+        <button class="btn-view">View Table →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN 3: DETAIL -->
+<div class="screen hidden" id="detail">
+  <div class="detail-header" id="detailHeader">
+    <div class="detail-bg" id="detailBg"></div>
+    <div class="detail-overlay"></div>
+    <button class="back-btn" onclick="goBack()">&#8592;</button>
+    <div class="detail-venue-name" id="detailVenue">Goldener Reiter</div>
+  </div>
+  <div class="detail-content">
+    <div class="detail-section">
+      <p class="detail-section-title">Tonight's Topic</p>
+      <div class="topic-box">
+        <p class="topic-question" id="detailTopic">"Best travel memory you'll never forget"</p>
+      </div>
+    </div>
+    <div class="detail-section">
+      <p class="detail-section-title">Choose Your Seat</p>
+      <div class="table-layout">
+        <div class="table-scene">
+          <div class="round-table"><span class="table-icon">🪵</span></div>
+          <div class="chair taken" id="c1"><span class="chair-icon">👤</span></div>
+          <div class="chair taken" id="c2"><span class="chair-icon">👤</span></div>
+          <div class="chair taken" id="c3"><span class="chair-icon">👤</span></div>
+          <div class="chair taken" id="c4"><span class="chair-icon">👤</span></div>
+          <div class="chair available" id="c5" onclick="selectChair(this)"><span class="chair-icon">🪑</span></div>
+          <div class="chair available" id="c6" onclick="selectChair(this)"><span class="chair-icon">🪑</span></div>
+        </div>
+      </div>
+      <p style="text-align:center;font-size:12px;color:var(--text-muted);margin-top:-8px">Tap an empty seat to reserve it</p>
+    </div>
+    <div class="detail-section">
+      <p class="detail-section-title">Who's Coming</p>
+      <div class="profiles-list">
+        <div class="profile-card">
+          <div class="avatar av1">😊</div>
+          <div class="profile-info">
+            <div class="profile-name">Anna, 28</div>
+            <div class="profile-detail">🗣 English / German &nbsp;·&nbsp; ♪ Loves jazz</div>
+          </div>
+        </div>
+        <div class="profile-card">
+          <div class="avatar av2">🙂</div>
+          <div class="profile-info">
+            <div class="profile-name">Marco, 34</div>
+            <div class="profile-detail">🗣 Italian / English &nbsp;·&nbsp; ✈️ Serial traveller</div>
+          </div>
+        </div>
+        <div class="profile-card">
+          <div class="avatar av3">😄</div>
+          <div class="profile-info">
+            <div class="profile-name">Yuki, 26</div>
+            <div class="profile-detail">🗣 Japanese / English &nbsp;·&nbsp; 📸 Photographer</div>
+          </div>
+        </div>
+        <div class="profile-card">
+          <div class="avatar av4">🤗</div>
+          <div class="profile-info">
+            <div class="profile-name">Lena, 31</div>
+            <div class="profile-detail">🗣 German / French &nbsp;·&nbsp; 🍷 Wine enthusiast</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="reserve-bar">
+    <button class="btn-reserve" onclick="reserve()">Reserve My Seat</button>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal" onclick="closeModal(event)">
+  <div class="modal-card">
+    <div class="modal-emoji">🎉</div>
+    <h2 class="modal-title">You're in!</h2>
+    <p class="modal-sub">See you tonight. Your seat is confirmed and the table is excited to meet you.</p>
+    <div class="modal-pill">📅 &nbsp;Tonight at <span id="modalTime" style="margin-left:4px">8:00 PM</span></div>
+    <button class="btn-close-modal" onclick="closeModalBtn()">Done — See You Tonight!</button>
+  </div>
+</div>
+
+<script>
+const tables=[
+  {venue:'Goldener Reiter',gradient:'g1',time:'8:00 PM',topic:'"Best travel memory you\'ll never forget"',taken:4},
+  {venue:'Café Luitpold',gradient:'g2',time:'7:30 PM',topic:'"If you could live in any decade, which would it be?"',taken:2},
+  {venue:'Bar Centrale',gradient:'g3',time:'9:00 PM',topic:'"What\'s one skill you wish everyone had?"',taken:5}
+];
+let selectedChair=null;
+
+function goTo(to,from){
+  const fromEl=document.getElementById(from);
+  const toEl=document.getElementById(to);
+  fromEl.classList.add('slide-left');
+  toEl.classList.remove('hidden');
+  setTimeout(()=>{fromEl.classList.add('hidden');fromEl.classList.remove('slide-left');},450);
+}
+
+function goBack(){
+  const detail=document.getElementById('detail');
+  const home=document.getElementById('home');
+  detail.classList.add('hidden');
+  home.classList.remove('hidden');
+  home.classList.remove('slide-left');
+  selectedChair=null;
+  document.querySelectorAll('.chair').forEach(c=>{
+    c.classList.remove('selected');
+  });
+}
+
+function openDetail(idx){
+  const t=tables[idx];
+  document.getElementById('detailVenue').textContent=t.venue;
+  document.getElementById('detailTopic').textContent=t.topic;
+  document.getElementById('detailBg').className='detail-bg '+t.gradient;
+  document.getElementById('modalTime').textContent=t.time;
+  document.getElementById('detail').scrollTop=0;
+  selectedChair=null;
+  // reset chairs
+  const chairs=document.querySelectorAll('.chair');
+  chairs.forEach((c,i)=>{
+    c.classList.remove('selected','taken','available');
+    if(i<t.taken){
+      c.classList.add('taken');
+      c.querySelector('.chair-icon').textContent='👤';
+      c.onclick=null;
+    } else {
+      c.classList.add('available');
+      c.querySelector('.chair-icon').textContent='🪑';
+      const ci=c;
+      c.onclick=()=>selectChair(ci);
+    }
+  });
+  goTo('detail','home');
+}
+
+function selectChair(el){
+  if(el.classList.contains('taken'))return;
+  if(selectedChair)selectedChair.classList.remove('selected');
+  el.classList.add('selected');
+  selectedChair=el;
+}
+
+function reserve(){
+  document.getElementById('modal').classList.add('show');
+}
+
+function closeModal(e){
+  if(e.target===document.getElementById('modal'))closeModalBtn();
+}
+
+function closeModalBtn(){
+  document.getElementById('modal').classList.remove('show');
+  goBack();
+}
+</script>
+</body>
+</html>
